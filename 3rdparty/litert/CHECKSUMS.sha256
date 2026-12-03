@@ -1,0 +1,34 @@
+# Vendored artifacts (verify with: sha256sum -c CHECKSUMS.sha256)
+c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4  3rdparty/litert/LICENSE
+71c6915d04265772a0339bed47276942c678b45cc01534210ebe6984fd1aec65  3rdparty/litert/LICENSE.tensorflow
+cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30  3rdparty/litert/LICENSE.flatbuffers
+48473d7a89828b6d74793f5393f8654d66d9b4462af6f174a0af16166b001058  3rdparty/litert/aarch64/libLiteRt.so
+f7fad7cda1e35553e314dab6edd487358f1eef84fd6c2dbccf5bf1bd45b58772  3rdparty/litert/include/litert/build_common/build_config.h
+5b05739ebe40844b68a183b73631813035faf8f13b6338be234db83418a3895f  3rdparty/litert/include/litert/cc/litert_api_types.h
+8439f41936899abc98f79049429e6ec49d88ff9b96569d071c7d64bd9c828b92  3rdparty/litert/include/litert/cc/litert_compat_span.h
+
+# Source provenance (content-addressed git commits, see BUILD_NOTES.md)
+# d30595a09f74b4c4c4f669eafeb26928a92deb5a  LiteRT tag v2.3.2
+# 2adc36c677a558b93a454705059baac2b0cdf5a3  TensorFlow submodule (provenance only)
+# a344c313f75bbe28d00abe63f5d49cd6f233b6d0  TensorFlow CMake source v2.21.0-rc0
+# 5650e9cf76d3be4318d5fa3af38ee483ddfd5e4a  abseil-cpp 20260526.0
+# 8ce83db858065145192c97af90cb668ad72a12e9  pytorch/cpuinfo
+# ea13a98decd497a8c5588fb5de71b57bcf10d864  libeigen/eigen
+# d89ef6669a14db203b3b7935b1b3862cb63fb6df  google/XNNPACK
+# 15a6644ba1c45f1acc16ac1e883efc3e56c6bed2  google/pthreadpool
+# edbe17738352418245d7228e7fd9f12c3ddc34c4  google/flatbuffers v25.9.23
+# dcd5bede6859d26833cd85f0d6bbcee7382dc9b3  Khronos/OpenCL-Headers
+
+# Archive checksums enforced by scripts/fetch-litert-deps.sh
+# 5f4dabc2ae21e1f537425d58a49cdca1c49ea11db0d6271e2a4b27e9697548eb  fft2d.tar.gz
+# 019fbc7ec25860070a1d90e12686fc160cfb33e22aa063c80f52b363f1361e9d  neon2sse.tar.gz
+# e66e65515fa09927b348d3d584c68be4215cfe664100d01c9dbc7655a5716d70  FP16.zip
+# ab7dfb08829bee33dca38405d647868fb214ac685e379ec7ef2bebcd234cd44d  FXdiv.zip
+# 9b9fb1179b71021c0c048504eab636424c58e9c8374404754ece6d7cd90f26d4  pthreadpool.zip
+
+# Downloaded model assets (outside the RPM; informational)
+# f1fcdefebfba04b34fb9d8856b318c4d924738f2a78087d6d0950cdcce215a88  model-v3.tflite
+# 88d976477fac81127ac8ac4c215c37749d0a6537944112ea606d321317cb7640  labels-v3.csv
+
+# Host verification sample (outside the RPM; informational)
+# d178b441372be03a79ae5137ac93408d04cab4b3614095991def6f63ce0cc73e  soundscape32.wav

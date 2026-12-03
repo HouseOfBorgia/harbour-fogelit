@@ -1,0 +1,34 @@
+# Local LiteRT build inputs/outputs (large, reproducible via scripts/)
+.litert-src/
+.litert-deps/
+.litert-build/
+.litert-host-tools/
+litert-src/
+litert-deps/
+litert-host-tools/
+
+# qmake/RPM build outputs
+*.o
+moc_*.cpp
+Makefile
+harbour-fogelit
+RPMS/
+*.rpm
+
+# Qt Creator / SFDK
+*.user
+*.pro.user*
+.sfdk/*.lock
+
+# Release/distribution archives (attach to GitHub Releases instead)
+*.tar.bz2
+*.tar.bz2.sha256
+
+# Local SDK state and build leftovers
+.sfdk/
+documentation.list
+.litert-probe.sh
+litert-sailfish-kit/.litert-host-tools/
+
+# Design scratch images
+ChatGPT Image*.png

@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Fogelit
+Comment=Offline bird song recognition (BirdNET)
+Icon=harbour-fogelit
+Exec=harbour-fogelit
+Categories=AudioVideo;Audio;Science;
+X-Nemo-Application-Type=silica-qt5
+
+[X-Sailjail]
+OrganizationName=harbour-fogelit
+ApplicationName=harbour-fogelit
+Permissions=Microphone;Location;Internet;Documents;

@@ -1,0 +1,22 @@
+Name: harbour-fogelit
+Summary: Offline bird song recognition with BirdNET
+Version: 0.5.1
+Release: 1
+Group: Qt/Qt
+License: GPLv3+
+Sources:
+  - '%{name}-%{version}.tar.bz2'
+Description: |
+  Fogelit recognises bird song instantly and fully offline with BirdNET+ V3.0.
+Requires:
+  - sailfishsilica-qt5
+PkgConfigBR:
+  - sailfishapp
+  - Qt5Core
+  - Qt5Concurrent
+  - Qt5Qml
+  - Qt5Quick
+  - Qt5Multimedia
+  - Qt5Positioning
+  - Qt5Network
+  - Qt5Sql
