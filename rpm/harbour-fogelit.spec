@@ -68,22 +68,22 @@ strip --strip-unneeded %{buildroot}%{_bindir}/%{name} || :
 # << files
 
 %changelog
-* Tue Nov 24 2026 Fogelit maintainers <fogelit@example.com> - 0.5.1-1
+* Tue Nov 24 2026 HouseOfBorgia <364164440+HouseOfBorgia@users.noreply.github.com> - 0.5.1-1
 - Fix Settings failing to load: Sailfish ComboBox uses a menu, not a model.
 - Defer pull-down navigation until the menu close animation finishes.
 - Add an "Only show birds" switch for the live view and journal.
 - Add a Geo/date filter switch and clearer recognition/GPS/filter status text.
 - Add "Upload .wav…" to the pull-down; uploaded recordings bypass the geo/date prior.
 
-* Mon Nov 23 2026 Fogelit maintainers <fogelit@example.com> - 0.5.0-1
+* Mon Nov 23 2026 HouseOfBorgia <364164440+HouseOfBorgia@users.noreply.github.com> - 0.5.0-1
 - Add bundled offline BirdNET Geomodel V3.0.4 location/season filtering.
 - Add Off, Balanced and Strict local checklist modes; Balanced is the default.
 
-* Mon Nov 23 2026 Fogelit maintainers <fogelit@example.com> - 0.4.1-1
+* Mon Nov 23 2026 HouseOfBorgia <364164440+HouseOfBorgia@users.noreply.github.com> - 0.4.1-1
 - Show offline taxon icons in the journal when no photo is cached.
 - Move the privacy notice from the main page into Settings.
 
-* Sat Nov 21 2026 Fogelit maintainers <fogelit@example.com> - 0.4.0-1
+* Sat Nov 21 2026 HouseOfBorgia <364164440+HouseOfBorgia@users.noreply.github.com> - 0.4.0-1
 - Harden model acquisition with checksum-verified streaming downloads and Documents import.
 - Improve live detection readability, cover status, and SailJail permissions.
 
