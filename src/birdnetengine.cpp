@@ -1231,11 +1231,15 @@ void BirdNetEngine::emitScored(QMap<QString, double> scored)
         QString en = m_sciToEn.value(sci, sci);
         QString local = m_sciToLocal.value(sci, en);
         if (m_saveDetections) saveDetectionAudio(sci);
+        // Update the pinned "current" species first. MainPage's live handler
+        // skips the current species, so emitting liveDetection before this
+        // briefly inserted the bird into "Previously heard" and removed it
+        // again in the same tick (visible as a jumping/blank card).
+        noteCurrentDetection(sci, local, en, conf, ts);
         emit liveDetection(sci, local, en, conf, ts);
         emit detectionConfirmed(sci, local, en, conf, ts,
                                 m_useLocation ? effLat() : 0.0,
                                 m_useLocation ? effLon() : 0.0);
-        noteCurrentDetection(sci, local, en, conf, ts);
     }
 }
 

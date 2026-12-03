@@ -13,8 +13,11 @@ ListItem {
     property double cardConf: 0
     property string cardTime: ""
     property string cardImage: ""
-    property int ageMs: 0
-    property int lastSeenMs: 0
+    // Epoch milliseconds (~1.8e12) overflow a 32-bit QML int, which made
+    // previous-list cards compute a garbage age and render invisible while
+    // still taking up space. Use real (double) for both.
+    property real ageMs: 0
+    property real lastSeenMs: 0
     property int holdMs: 8000
     property int fadeMs: 2000
     property bool menuActive: false

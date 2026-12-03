@@ -23,8 +23,10 @@ Page {
     // Silica's pulley dimmer made the compositor drop frames and kill apps.
     property bool menuActive: false
     property bool resumeAfterMenu: false
-    property var pendingDetections: []
-    property var pendingCurrent: []
+    // One ordered queue: live detections and current-species changes must
+    // replay in the order the engine emitted them, or a species can land in
+    // the wrong list after the pulley menu closes.
+    property var pendingEvents: []
     // Navigation started from a pull-down is deferred until its close
     // animation finishes; pushing during it fails with "operation in progress".
     property var pendingNavigation: null
@@ -99,9 +101,11 @@ Page {
     // refreshes immediately and cancels a pending switch.
     function applyCurrent(sci, local, en, conf, ts) {
         var old = root.pinnedDetection
-        if (old && old.sci !== "" && old.sci !== sci) {
-            // The species just displaced by the new champion joins the
-            // "Previously heard" list with a fresh lifetime.
+        if (old && old.sci !== "" && sci !== "" && old.sci !== sci) {
+            // Only a species displaced by a *different* new champion joins
+            // "Previously heard". A bird that simply finished its 10 s
+            // lifetime (sci === "") just fades out; re-adding it here made a
+            // lone species reappear in the previous list after expiring.
             upsertPrevious(old.sci, old.local, old.en, old.conf, old.ts)
         }
         if (sci === "" || !root.visibleDetection(sci)) {
@@ -113,13 +117,10 @@ Page {
     }
 
     function flushPending() {
-        while (pendingDetections.length > 0) {
-            var d = pendingDetections.shift()
-            upsertPrevious(d[0], d[1], d[2], d[3], d[4])
-        }
-        while (pendingCurrent.length > 0) {
-            var c = pendingCurrent.shift()
-            applyCurrent(c[0], c[1], c[2], c[3], c[4])
+        while (pendingEvents.length > 0) {
+            var e = pendingEvents.shift()
+            if (e[0] === "current") applyCurrent(e[1], e[2], e[3], e[4], e[5])
+            else upsertPrevious(e[1], e[2], e[3], e[4], e[5])
         }
     }
 
@@ -167,16 +168,16 @@ Page {
         target: BirdNet
         onLiveDetection: {
             if (root.menuActive) {
-                if (root.pendingDetections.length < 16)
-                    root.pendingDetections.push([sciName, commonLocal, commonEn, confidence, timestamp])
+                if (root.pendingEvents.length < 32)
+                    root.pendingEvents.push(["live", sciName, commonLocal, commonEn, confidence, timestamp])
                 return
             }
             upsertPrevious(sciName, commonLocal, commonEn, confidence, timestamp)
         }
         onCurrentDetectionUpdated: {
             if (root.menuActive) {
-                if (root.pendingCurrent.length < 16)
-                    root.pendingCurrent.push([sciName, commonLocal, commonEn, confidence, timestamp])
+                if (root.pendingEvents.length < 32)
+                    root.pendingEvents.push(["current", sciName, commonLocal, commonEn, confidence, timestamp])
                 return
             }
             applyCurrent(sciName, commonLocal, commonEn, confidence, timestamp)

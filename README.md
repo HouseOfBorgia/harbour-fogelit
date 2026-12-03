@@ -107,6 +107,13 @@ tests/geomodel_worker_smoke.cc  acoustic + Geomodel worker smoke-test source
 qml/...                       Sailfish Silica UI
 ```
 
+## Requirements
+
+- **Sailfish OS 5.0 or newer.** The binary needs GLIBC 2.38.
+- **aarch64 only** for real recognition. There is no armv7hl build: LiteRT is
+  only vendored for aarch64. Do not upload an armv7hl RPM to the store. The
+  i486 build is only for emulator UI tests and uses the explicit mock backend.
+
 ## Build (Sailfish SDK)
 
 The aarch64 RPM expects the vendored runtime at
@@ -220,6 +227,18 @@ AudioCapture.feedFileBuffer("/home/defaultuser/Documents/soundscape.wav")
 
 A verified sample is `Poecile atricapillus` ≈ 0.9146 and
 `Haemorhous mexicanus` ≈ 0.4083 for `soundscape32.wav`.
+
+## Licence
+
+Fogelit's own source code is licensed under the **GNU General Public License
+v3.0 or later** (see `LICENSE`). Bundled and downloaded third-party parts keep
+their own licences:
+
+- LiteRT / TensorFlow Lite, FlatBuffers: Apache-2.0 (`3rdparty/litert/`)
+- BirdNET Geomodel: Apache-2.0 model, MIT source (`data/geomodel/`)
+- BirdNET+ V3.0 acoustic model: **CC BY-NC-SA 4.0**. It is not included in
+  this repository or the RPM and is downloaded by the user at first launch.
+  Its non-commercial terms mean Fogelit must stay free of charge.
 
 ## Credits
 

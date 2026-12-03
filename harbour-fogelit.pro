@@ -92,7 +92,8 @@ DISTFILES += \
     data/geomodel/LICENSE \
     data/geomodel/LICENSE-MODELS.md \
     data/geomodel/ACCEPTABLE_USE.md \
-    README.md
+    README.md \
+    LICENSE
 
 SAILFISHAPP_ICONS = 86x86 108x108 128x128 172x172
 
