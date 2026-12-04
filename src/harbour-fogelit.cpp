@@ -16,7 +16,7 @@ int main(int argc, char *argv[])
     QGuiApplication *app = SailfishApp::application(argc, argv);
     app->setOrganizationName(QStringLiteral("harbour-fogelit"));
     app->setApplicationName(QStringLiteral("harbour-fogelit"));
-    app->setApplicationVersion(QStringLiteral("0.5.1"));
+    app->setApplicationVersion(QStringLiteral("0.5.2"));
 
     QQuickView *view = SailfishApp::createView();
 

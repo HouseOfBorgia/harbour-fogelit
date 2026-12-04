@@ -13,7 +13,7 @@ URL:        https://zenodo.org/records/24162518
 # << macros
 
 Summary:    Offline bird song recognition with BirdNET
-Version:    0.5.1
+Version:    0.5.2
 Release:    1
 Group:      Qt/Qt
 License:    GPLv3+
@@ -68,6 +68,13 @@ strip --strip-unneeded %{buildroot}%{_bindir}/%{name} || :
 # << files
 
 %changelog
+* Fri Dec 04 2026 HouseOfBorgia <364164440+HouseOfBorgia@users.noreply.github.com> - 0.5.2-1
+- Fix live view misplacing detections: a new bird no longer flashes into
+  "Previously heard", and a lone bird that times out just fades away.
+- Fix invisible "Previously heard" cards caused by a timestamp overflow.
+- Keep live events in order while the pull-down menu is open.
+- Add GPL-3.0-or-later licence text.
+
 * Tue Nov 24 2026 HouseOfBorgia <364164440+HouseOfBorgia@users.noreply.github.com> - 0.5.1-1
 - Fix Settings failing to load: Sailfish ComboBox uses a menu, not a model.
 - Defer pull-down navigation until the menu close animation finishes.

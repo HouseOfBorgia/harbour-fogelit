@@ -149,7 +149,7 @@ void WikiHelper::fetchSummary(const QString &title, const QString &lang,
     QUrl url(QStringLiteral("https://%1.wikipedia.org/api/rest_v1/page/summary/%2")
              .arg(l, QString::fromUtf8(QUrl::toPercentEncoding(title))));
     QNetworkRequest req(url);
-    req.setRawHeader("User-Agent", "harbour-fogelit/0.5.1 (SailfishOS)");
+    req.setRawHeader("User-Agent", "harbour-fogelit/0.5.2 (SailfishOS)");
     QNetworkReply *rep = m_net->get(req);
     QTimer *timer = new QTimer(rep);
     timer->setSingleShot(true);
@@ -221,7 +221,7 @@ void WikiHelper::fetchImage(const QString &sciName, const QString &commonEn)
     q.addQueryItem(QStringLiteral("iiurlwidth"), QStringLiteral("640"));
     url.setQuery(q);
     QNetworkRequest req(url);
-    req.setRawHeader("User-Agent", "harbour-fogelit/0.5.1 (SailfishOS)");
+    req.setRawHeader("User-Agent", "harbour-fogelit/0.5.2 (SailfishOS)");
     QNetworkReply *rep = m_net->get(req);
     QTimer *timer = new QTimer(rep);
     timer->setSingleShot(true);
@@ -265,7 +265,7 @@ void WikiHelper::fetchImage(const QString &sciName, const QString &commonEn)
             return;
         }
         QNetworkRequest imageReq{ QUrl(thumb) };
-        imageReq.setRawHeader("User-Agent", "harbour-fogelit/0.5.1 (SailfishOS)");
+        imageReq.setRawHeader("User-Agent", "harbour-fogelit/0.5.2 (SailfishOS)");
         QNetworkReply *img = m_net->get(imageReq);
         QTimer *imageTimer = new QTimer(img);
         imageTimer->setSingleShot(true);

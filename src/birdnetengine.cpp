@@ -594,7 +594,7 @@ void BirdNetEngine::startModelDownload(int fileIndex, int urlIndex)
     QNetworkRequest req{QUrl(url)};
     req.setAttribute(QNetworkRequest::FollowRedirectsAttribute, true);
     // Zenodo 403s the QNetworkAccessManager default "Mozilla/5.0" UA.
-    req.setRawHeader("User-Agent", "harbour-fogelit/0.5.1 (SailfishOS)");
+    req.setRawHeader("User-Agent", "harbour-fogelit/0.5.2 (SailfishOS)");
     req.setRawHeader("Accept", "*/*");
     QNetworkReply *rep = m_net->get(req);
     QPointer<QNetworkReply> weak(rep);
