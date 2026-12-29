@@ -367,7 +367,7 @@ Page {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * Theme.horizontalPageMargin
                 height: root.isPortrait
-                        ? Math.round(width * 0.78)
+                        ? Math.round(width * 0.82)
                         : Math.max(Theme.itemSizeHuge * 2,
                                    root.height - Theme.itemSizeLarge - statusRow.height - 2 * Theme.paddingLarge)
                 menuActive: root.menuActive

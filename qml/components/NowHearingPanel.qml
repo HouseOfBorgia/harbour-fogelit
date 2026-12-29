@@ -27,14 +27,19 @@ Item {
     // Dark tints weigh more on light ambiences.
     readonly property real _tint: Theme.colorScheme === Theme.DarkOnLight ? 0.55 : 1.0
 
-    readonly property real bigR: Math.round(Math.min(width, height) * 0.24)
-    readonly property real pad: Theme.paddingLarge
-    // How far above the bottom edge content must stay so that, at its left
-    // margin, it clears the big bottom-left curve by paddingSmall.
-    readonly property real safeBottom: {
+    readonly property real bigR: Math.round(Math.min(width, height) * 0.2)
+    // Inner padding from the straight edges.
+    readonly property real inset: 2 * Theme.paddingLarge
+    // Bottom padding: lifts the content until its bottom-left corner (the
+    // confidence meter's end) is 3/4 of the inner padding away from the big
+    // bottom-left curve, so the meter never crowds the leaf's edge.
+    readonly property real bottomInset: {
         var r = bigR
-        var inset = Math.max(0, pad - Theme.paddingSmall)
-        return Math.max(pad, Math.ceil(r - Math.sqrt(Math.max(0, r * r - (r - inset) * (r - inset)))))
+        var dx = r - inset
+        if (dx <= 0) return inset
+        var reach = r - 0.75 * inset
+        if (reach <= dx) return Math.max(inset, r)
+        return Math.max(inset, Math.ceil(r - Math.sqrt(reach * reach - dx * dx)))
     }
 
     Leaf {
@@ -63,8 +68,8 @@ Item {
     Item {
         id: idleLayer
         anchors.fill: parent
-        anchors.margins: panel.pad
-        anchors.bottomMargin: panel.safeBottom
+        anchors.margins: panel.inset
+        anchors.bottomMargin: panel.bottomInset
         opacity: panel.showDetection ? 0 : 1
         visible: opacity > 0
         Behavior on opacity {
@@ -100,8 +105,8 @@ Item {
     Item {
         id: birdLayer
         anchors.fill: parent
-        anchors.margins: panel.pad
-        anchors.bottomMargin: panel.safeBottom
+        anchors.margins: panel.inset
+        anchors.bottomMargin: panel.bottomInset
         opacity: panel.showDetection ? panel.fadeFactor : 0
         visible: opacity > 0
         Behavior on opacity {
@@ -124,9 +129,9 @@ Item {
         SpeciesTile {
             id: tile
             anchors { top: parent.top; right: parent.right }
-            width: Math.round(Math.min(parent.height * 0.44, parent.width * 0.42))
-            // Concentric with the panel's top-right curve.
-            bigRadius: Math.max(width * 0.25, panel.bigR - panel.pad)
+            // A true leaf like the list thumbnails; its curve is never tighter
+            // than the panel's (radius ≥ bigR - inset), so the gap only grows.
+            width: Math.round(Math.min(parent.height * 0.44, parent.width * 0.4))
             sciName: panel.sciName
             imagePath: panel.imagePath
             highlighted: mouse.pressed

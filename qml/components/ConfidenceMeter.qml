@@ -35,7 +35,8 @@ Item {
         width: parent.width
         height: Math.max(4, Math.round(Theme.paddingSmall))
         radius: height / 2
-        color: Theme.rgba(Theme.primaryColor, 0.12)
+        // Over the wallpaper translucency comes out roughly squared.
+        color: Theme.rgba(Theme.primaryColor, 0.3)
         Rectangle {
             height: parent.height
             radius: parent.radius
