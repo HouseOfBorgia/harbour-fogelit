@@ -73,6 +73,8 @@ strip --strip-unneeded %{buildroot}%{_bindir}/%{name} || :
 - Redesigned interface: the main screen shows the bird singing now in a
   leaf-shaped panel with a live waveform, and one play/pause button with a
   plain-language status line.
+- Species without a photo show the Fogelit bird (or sound bars for
+  non-bird sounds) tinted with the ambience, instead of an emoji.
 - Journal grouped by Today, Yesterday and dates, with a species count;
   saving and sharing confirm with a notification.
 - Species page with a large photo, how often and since when you heard it,

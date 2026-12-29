@@ -48,8 +48,9 @@ Item {
         anchors.centerIn: parent
         visible: !tile.hasPhoto && !tile.busy
         taxon: BirdNet.taxonGroup(tile.sciName)
-        width: tile.width
-        font.pixelSize: Math.round(tile.height * 0.42)
+        highlighted: tile.highlighted
+        width: Math.round(tile.width * (isBird ? 0.66 : 0.6))
+        height: width
     }
 
     BusyIndicator {

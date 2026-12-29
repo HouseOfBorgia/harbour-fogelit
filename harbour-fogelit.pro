@@ -78,6 +78,8 @@ DISTFILES += \
     qml/js/fogelit.js \
     qml/cover/CoverPage.qml \
     qml/images/fogelit-hero.png \
+    qml/images/glyph-bird.png \
+    qml/images/glyph-sound.png \
     harbour-fogelit.desktop \
     rpm/harbour-fogelit.spec \
     rpm/harbour-fogelit.yaml \

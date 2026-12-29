@@ -1,32 +1,19 @@
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 
-// Compact visual cue for the BirdNET+ V3 taxon_group column.
-// The mapping is intentionally explicit so unsupported groups still get a
-// neutral glyph instead of an empty square.
-Label {
+// Stand-in for a species without a photo, tinted with the ambience colour:
+// the singing bird of the Fogelit artwork for birds, sound bars for every
+// other source BirdNET V3 recognises (insects, frogs, mammals, noise…).
+HighlightImage {
     id: glyph
 
     property string taxon: ""
+    readonly property bool isBird: taxon === "" || taxon === "Aves"
 
-    width: Theme.iconSizeSmall
-    horizontalAlignment: Text.AlignHCenter
-    font.pixelSize: Theme.fontSizeLarge
-    color: Theme.secondaryHighlightColor
-
-    text: {
-        switch (taxon) {
-        case "Aves":           return "🐦"
-        case "Amphibia":       return "🐸"
-        case "Insecta":        return "🐛"
-        case "Mammalia":       return "🐾"
-        case "Reptilia":       return "🦎"
-        case "Actinopterygii": return "🐟"
-        case "Arachnida":      return "🕷️"
-        case "Anthropogenic":  return "🧍"
-        case "Music":          return "🎵"
-        case "Geophony":       return "🌦️"
-        default:               return "🐦"
-        }
-    }
+    source: isBird ? "../images/glyph-bird.png" : "../images/glyph-sound.png"
+    sourceSize.width: Math.max(1, Math.round(width))
+    sourceSize.height: Math.max(1, Math.round(height))
+    fillMode: Image.PreserveAspectFit
+    smooth: true
+    color: Theme.highlightColor
 }
