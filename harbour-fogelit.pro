@@ -63,9 +63,19 @@ DISTFILES += \
     qml/pages/JournalPage.qml \
     qml/pages/DetailPage.qml \
     qml/pages/SettingsPage.qml \
-    qml/components/DetectionCard.qml \
+    qml/pages/AboutPage.qml \
+    qml/components/ConfidenceMeter.qml \
+    qml/components/DetectionRow.qml \
+    qml/components/Fact.qml \
+    qml/components/Hint.qml \
+    qml/components/Leaf.qml \
+    qml/components/LinkItem.qml \
+    qml/components/LiveWaveform.qml \
+    qml/components/ManualImportSection.qml \
+    qml/components/NowHearingPanel.qml \
+    qml/components/SpeciesTile.qml \
     qml/components/TaxonGlyph.qml \
-    qml/components/ConfidenceBar.qml \
+    qml/js/fogelit.js \
     qml/cover/CoverPage.qml \
     qml/images/fogelit-hero.png \
     harbour-fogelit.desktop \

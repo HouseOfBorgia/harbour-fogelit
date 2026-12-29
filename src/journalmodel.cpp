@@ -150,6 +150,34 @@ QHash<int, QByteArray> JournalModel::roleNames() const
     };
 }
 
+int JournalModel::speciesCount() const
+{
+    QSet<QString> seen;
+    for (int i : m_viewRows) seen.insert(m_rows.at(i).sciName);
+    return seen.size();
+}
+
+QVariantMap JournalModel::speciesStats(const QString &sciName) const
+{
+    int count = 0;
+    double best = 0;
+    QString first, last;
+    for (const Row &r : m_rows) {
+        if (r.sciName != sciName) continue;
+        ++count;
+        best = qMax(best, r.confidence);
+        // ISO-8601 strings sort chronologically.
+        if (first.isEmpty() || r.timestamp < first) first = r.timestamp;
+        if (last.isEmpty() || r.timestamp > last) last = r.timestamp;
+    }
+    QVariantMap m;
+    m[QStringLiteral("count")] = count;
+    m[QStringLiteral("best")] = best;
+    m[QStringLiteral("first")] = first;
+    m[QStringLiteral("last")] = last;
+    return m;
+}
+
 QVariantMap JournalModel::get(int i) const
 {
     QVariantMap m;

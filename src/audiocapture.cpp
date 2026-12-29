@@ -351,6 +351,7 @@ void AudioCapture::stop()
     m_fileActive = false;
     m_fileAudio.clear();
     m_fileOffset = 0;
+    emit fileProgressChanged();
     if (!m_running) return;
     if (m_demoTimer) m_demoTimer->stop();
     if (m_input) { m_input->stop(); delete m_input; m_input = nullptr; m_device = nullptr; }
@@ -406,11 +407,13 @@ void AudioCapture::emitNextFileChunk()
         m_fileActive = false;
         m_fileAudio.clear();
         m_fileOffset = 0;
+        emit fileProgressChanged();
         emit fileAnalysisComplete();
         return;
     }
     emit chunkReady(m_fileAudio.mid(m_fileOffset, m_chunkLen));
     m_fileOffset += m_emitHop;
+    emit fileProgressChanged();
 }
 
 void AudioCapture::onChunkConsumed()

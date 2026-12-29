@@ -18,6 +18,8 @@ class JournalModel : public QAbstractListModel
 {
     Q_OBJECT
     Q_PROPERTY(int count READ count NOTIFY countChanged)
+    // Distinct species among the visible rows (journal header, cover).
+    Q_PROPERTY(int speciesCount READ speciesCount NOTIFY countChanged)
     Q_PROPERTY(bool onlyBirds READ onlyBirds WRITE setOnlyBirds NOTIFY onlyBirdsChanged)
 
 public:
@@ -41,6 +43,10 @@ public:
     void setBirdSpecies(const QStringList &sciNames);
 
     Q_INVOKABLE int count() const { return m_viewRows.size(); }
+    int speciesCount() const;
+    // Per-species summary for the detail page:
+    // {count, first, last, best} (timestamps as ISO strings).
+    Q_INVOKABLE QVariantMap speciesStats(const QString &sciName) const;
     Q_INVOKABLE QVariantMap get(int i) const;
     Q_INVOKABLE void clearAll();
     Q_INVOKABLE void removeAt(int i);

@@ -55,17 +55,21 @@ no audio ever leaves the phone.
   default (`onlineLookups=false`). Cached images remain available offline.
   “View in Macaulay Library” (`media.ebird.org/catalog?taxonCode=…`) is a free
   deep link shown for attribution.
-- **Live view:** the debounced “Currently hearing…” card is pinned for 8 s and
-  fades over 2 s; displaced birds move into the gapped “Previously heard” list.
-- **Calm pulley menu (0.3.2):** mic level, “Mic on” and “High-pass filter” are
-  separate full-width controls, with an explicit play/pause button. While the
-  pulley menu is open, live-list mutations and card/canvas animations pause and
-  pending detections replay on close, avoiding compositor stalls.
+- **Live view (0.5.3 redesign):** the main screen is a leaf-shaped panel in the
+  form of the app icon. Idle, it shows a live 5 Hz waveform and one line of
+  guidance; while a bird is heard (debounced, pinned 8 s, 2 s fade) it shows
+  the bird's picture, names and confidence. Displaced birds move into the
+  “Also heard” list. One round play/pause button sits under the panel with a
+  plain-language status line (listening, paused, microphone busy, recording
+  progress, local-species filter state).
+- **Calm pulley menu:** Settings, Analyse a recording and Journal. While the
+  pulley menu is open, live-list mutations and fade/waveform animations pause
+  and pending detections replay on close, avoiding compositor stalls.
 - **WAV analysis / upload:** the 32 kHz WAV loader feeds the same 96,000-sample
   chunks through `AudioCapture::feedFileBuffer()`, one at a time and paced by
-  inference completion; the microphone stays off. Pick a recording from
-  Settings → File analysis or the new `Upload .wav…` pulley action. Uploaded
-  recordings bypass the geo/date filter. Upstream whoBIRD only *saves* WAVs per
+  inference completion; the microphone stays off. Pick a recording with the
+  `Analyse a recording` pulley action; the status line shows its progress.
+  Uploaded recordings bypass the geo/date filter. Upstream whoBIRD only *saves* WAVs per
   detection (and filters its journal); it has no WAV upload flow, so this
   override is a Fogelit design choice, not whoBIRD parity.
 - **Only show birds:** BirdNET V3 also labels insects, mammals, amphibians and
@@ -73,10 +77,14 @@ no audio ever leaves the phone.
   the live view and journal (including stored rows) while recognition stays
   entirely local.
 - **Confidence meter + colour:** green ≥75 % High, amber 40–75 % Medium,
-  deep-orange <40 % Low. Sensitivity is applied once in `emitScored()`.
+  orange <40 % Low, with deeper shades on light ambiences
+  (`qml/js/fogelit.js`). Sensitivity is applied once in `emitScored()`.
 - **Journal:** every confirmed detection → SQLite (`journal.db`) via
-  `JournalModel`. Tap → `DetailPage` with cached image and opt-in Wikipedia
-  details. Exports, backups and saved WAVs are written under Documents only.
+  `JournalModel`, grouped by Today / Yesterday / date with a species count.
+  Tap → `DetailPage`: photo (when cached or fetched), how often and since when
+  the species was heard (`Journal.speciesStats()`), and an in-place switch for
+  opt-in Wikipedia details. Exports, backups and saved WAVs are written under
+  Documents only; saving and sharing confirm with a transient notification.
 
 Date and location feed the bundled Geomodel. `10,874` of the `11,725` acoustic
 classes have a Geomodel counterpart; the remaining `851` classes (including
@@ -104,7 +112,9 @@ scripts/build-litert-smoke.sh host-side native inference proof
 scripts/build-geomodel-worker-smoke.sh  host proof of both models via InferenceWorker
 tests/litert_smoke.cc         native wrapper smoke-test source
 tests/geomodel_worker_smoke.cc  acoustic + Geomodel worker smoke-test source
-qml/...                       Sailfish Silica UI
+qml/pages/                    Silica pages (main, journal, detail, settings, about, first run)
+qml/components/               Leaf (icon-shaped ShaderEffect), SpeciesTile, NowHearingPanel, …
+qml/js/fogelit.js             shared confidence/date/name formatting
 ```
 
 ## Requirements

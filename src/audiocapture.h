@@ -39,6 +39,8 @@ class AudioCapture : public QObject
     Q_PROPERTY(bool micInUse READ micInUse NOTIFY captureErrorChanged)
     Q_PROPERTY(QString lastError READ lastError NOTIFY captureErrorChanged)
     Q_PROPERTY(bool fileAnalysisBusy READ fileAnalysisBusy NOTIFY fileAnalysisBusyChanged)
+    // 0..1 share of the current recording already sent for analysis.
+    Q_PROPERTY(double fileProgress READ fileProgress NOTIFY fileProgressChanged)
 
 public:
     explicit AudioCapture(QObject *parent = nullptr);
@@ -52,6 +54,11 @@ public:
     bool micInUse() const { return m_micInUse; }
     QString lastError() const { return m_lastError; }
     bool fileAnalysisBusy() const { return m_decodeWatcher != nullptr; }
+    double fileProgress() const
+    {
+        return m_fileAudio.isEmpty() ? 0.0
+                                     : qMin(1.0, double(m_fileOffset) / m_fileAudio.size());
+    }
 
     // For file-analysis mode: decode a WAV file (any rate/channels,
     // PCM 8/16/24/32-bit or float32), resample to mono 32 kHz float
@@ -77,6 +84,7 @@ signals:
     void fileAnalysisBusyChanged();
     void fileAnalysisFinished(bool ok, const QString &message);
     void fileAnalysisComplete();
+    void fileProgressChanged();
     // 3 s mono float chunk @32kHz (96000 samples). Hop is configurable
     // (default 3 s / no overlap; 48000 gives the old 1.5 s overlap).
     void chunkReady(const QVector<float> &samples);

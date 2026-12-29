@@ -13,7 +13,7 @@ URL:        https://zenodo.org/records/24162518
 # << macros
 
 Summary:    Offline bird song recognition with BirdNET
-Version:    0.5.2
+Version:    0.5.3
 Release:    1
 Group:      Qt/Qt
 License:    GPLv3+
@@ -68,6 +68,21 @@ strip --strip-unneeded %{buildroot}%{_bindir}/%{name} || :
 # << files
 
 %changelog
+* Tue Dec 29 2026 HouseOfBorgia <364164440+HouseOfBorgia@users.noreply.github.com> - 0.5.3-1
+- New app icon.
+- Redesigned interface: the main screen shows the bird singing now in a
+  leaf-shaped panel with a live waveform, and one play/pause button with a
+  plain-language status line.
+- Journal grouped by Today, Yesterday and dates, with a species count;
+  saving and sharing confirm with a notification.
+- Species page with a large photo, how often and since when you heard it,
+  and a one-tap switch for online details.
+- Simpler Settings in everyday language, and a new About page with
+  privacy notes and credits.
+- Clearer first-run setup; manual import moved into a fold-out section.
+- Cover shows the bird singing now and how many species you have logged.
+- Analyse a recording from the pull-down menu, with progress shown.
+
 * Fri Dec 04 2026 HouseOfBorgia <364164440+HouseOfBorgia@users.noreply.github.com> - 0.5.2-1
 - Fix live view misplacing detections: a new bird no longer flashes into
   "Previously heard", and a lone bird that times out just fades away.

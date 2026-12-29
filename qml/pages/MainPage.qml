@@ -8,7 +8,7 @@ Page {
     id: root
     allowedOrientations: Orientation.All
 
-    // "Previously heard" rows, newest first.
+    // "Also heard" rows, newest first.
     // Roles: sciName, commonLocal, commonEn, confidence, timestamp, lastSeenMs, imagePath
     ListModel { id: previousModel }
 
@@ -31,6 +31,7 @@ Page {
     // animation finishes; pushing during it fails with "operation in progress".
     property var pendingNavigation: null
     property string uploadWavPath: ""
+    property string uploadName: ""
     property string fileStatus: ""
 
     function openPage(page, props) {
@@ -69,7 +70,8 @@ Page {
             BirdNet.stop()
         } else {
             var name = path.substring(path.lastIndexOf("/") + 1)
-            root.fileStatus = qsTr("Analysing %1 (geo/date filter bypassed)").arg(name)
+            root.uploadName = name
+            root.fileStatus = qsTr("Analysing %1").arg(name)
         }
     }
 
@@ -124,30 +126,48 @@ Page {
         }
     }
 
-    function statusText() {
-        if (!BirdNet.modelReady) return qsTr("Recognition off — model missing, open Settings")
-        if (AudioCapture.micInUse)
-            return qsTr("Recognition off — microphone in use")
-        if (BirdNet.captureError !== "")
-            return qsTr("Recognition off — %1").arg(BirdNet.captureError)
-
-        var recognition = BirdNet.fileAnalysis ? qsTr("WAV analysis on")
-                          : BirdNet.listening ? qsTr("Recognition on")
-                                              : qsTr("Recognition off")
-        var position = !BirdNet.useLocation ? qsTr("GPS off")
-                       : BirdNet.manualUse ? qsTr("manual position")
-                                           : qsTr("GPS on")
-        var geo = !BirdNet.geoFilterEnabled ? qsTr("geo/date filter off")
-                  : BirdNet.fileAnalysisGeoOverride ? qsTr("geo/date filter bypassed for WAV")
-                                                    : qsTr("geo/date filter on")
-        return recognition + ", " + position + ", " + geo
+    // Main state line under the panel.
+    function stateText() {
+        if (!BirdNet.modelReady) return qsTr("Not set up yet")
+        if (AudioCapture.micInUse || BirdNet.captureError !== "")
+            return qsTr("Microphone in use")
+        if (BirdNet.fileAnalysis) {
+            if (AudioCapture.fileAnalysisBusy) return qsTr("Opening recording…")
+            return qsTr("Analysing recording, %1 %").arg(Math.round(AudioCapture.fileProgress * 100))
+        }
+        return BirdNet.listening ? qsTr("Listening") : qsTr("Paused")
     }
 
-    function headerStatus() {
+    // Second line: what shapes the results right now.
+    function contextText() {
+        if (!BirdNet.modelReady) return qsTr("Download the bird library once to start")
         if (AudioCapture.micInUse || BirdNet.captureError !== "")
-            return qsTr("Paused — mic in use")
-        if (BirdNet.fileAnalysis) return qsTr("Analysing file…")
-        return BirdNet.listening ? qsTr("Listening…") : qsTr("Paused")
+            return qsTr("Close the other app using it, then tap play")
+        if (root.fileStatus !== "" && !BirdNet.listening) return root.fileStatus
+        if (BirdNet.fileAnalysis && BirdNet.fileAnalysisGeoOverride)
+            return qsTr("Recordings are checked against all species")
+        if (!BirdNet.geoFilterEnabled) return qsTr("Considering species worldwide")
+        if (BirdNet.geoActive)
+            return BirdNet.manualUse ? qsTr("Tuned to your chosen place and the season")
+                                     : qsTr("Tuned to your location and the season")
+        if (!BirdNet.useLocation && !BirdNet.manualUse)
+            return qsTr("Turn on location to prefer local species")
+        return qsTr("Waiting for your location…")
+    }
+
+    function panelHint() {
+        if (!BirdNet.modelReady) return qsTr("Fogelit needs the BirdNET library once. After that it works without a network.")
+        if (AudioCapture.micInUse || BirdNet.captureError !== "")
+            return qsTr("Another app is using the microphone")
+        if (BirdNet.fileAnalysis) return qsTr("Birds found in the recording appear here")
+        if (BirdNet.listening) return qsTr("Hold your phone towards the song")
+        return qsTr("Tap play to start listening")
+    }
+
+    function openDetails(sci, local, en, conf) {
+        pageStack.push(Qt.resolvedUrl("DetailPage.qml"), {
+            sciName: sci, commonLocal: local, commonEn: en, confidence: conf
+        })
     }
 
     PositionSource {
@@ -182,6 +202,9 @@ Page {
             }
             applyCurrent(sciName, commonLocal, commonEn, confidence, timestamp)
         }
+        onListeningChanged: {
+            if (BirdNet.listening) root.fileStatus = ""
+        }
         onModelReadyChanged: {
             if (BirdNet.modelReady && !BirdNet.listening && !BirdNet.fileAnalysis)
                 BirdNet.start()
@@ -203,16 +226,21 @@ Page {
                 root.fileStatus = message
                 BirdNet.stop()
             } else {
-                root.fileStatus = message
+                // The engine's message carries the full path; the name is enough.
+                root.fileStatus = root.uploadName !== ""
+                        ? qsTr("Analysing %1").arg(root.uploadName) : ""
             }
         }
         onFileAnalysisComplete: {
-            root.fileStatus = qsTr("WAV analysis complete")
+            root.fileStatus = root.uploadName !== ""
+                    ? qsTr("Finished analysing %1").arg(root.uploadName)
+                    : qsTr("Finished analysing the recording")
         }
     }
     Connections {
         target: Wiki
         onImageReady: {
+            if (sciName === BirdNet.currentSciName) root.imageEpoch++
             for (var i = 0; i < previousModel.count; i++) {
                 if (previousModel.get(i).sciName === sciName)
                     previousModel.setProperty(i, "imagePath", localPath)
@@ -287,7 +315,7 @@ Page {
         id: uploadPickerComponent
         FilePickerPage {
             nameFilters: [ "*.wav", "*.WAV" ]
-            title: qsTr("Upload WAV")
+            title: qsTr("Choose a WAV recording")
             onSelectedContentPropertiesChanged: {
                 if (selectedContentProperties.filePath) {
                     root.uploadWavPath = selectedContentProperties.filePath
@@ -297,14 +325,25 @@ Page {
         }
     }
 
+    // Bumped when a photo arrives so the panel re-reads the image cache.
+    property int imageEpoch: 0
+    readonly property bool showCurrent: BirdNet.hasCurrentDetection
+                                        && root.visibleDetection(BirdNet.currentSciName)
+
     SilicaFlickable {
+        id: flick
         anchors.fill: parent
         contentHeight: column.height + Theme.paddingLarge
 
         PullDownMenu {
             id: pullMenu
             MenuItem {
-                text: qsTr("Upload .wav…")
+                text: qsTr("Settings")
+                onClicked: root.openPage(Qt.resolvedUrl("SettingsPage.qml"))
+            }
+            MenuItem {
+                text: qsTr("Analyse a recording")
+                enabled: BirdNet.modelReady
                 onClicked: {
                     if (BirdNet.listening || BirdNet.fileAnalysis) BirdNet.stop()
                     root.fileStatus = ""
@@ -315,227 +354,126 @@ Page {
                 text: qsTr("Journal")
                 onClicked: root.openPage(Qt.resolvedUrl("JournalPage.qml"))
             }
-            MenuItem {
-                text: qsTr("Settings")
-                onClicked: root.openPage(Qt.resolvedUrl("SettingsPage.qml"))
-            }
-            MenuItem {
-                text: BirdNet.fileAnalysis ? qsTr("Stop analysis")
-                                           : (BirdNet.listening ? qsTr("Pause listening") : qsTr("Start listening"))
-                onClicked: root.toggleListening()
-            }
         }
 
         Column {
             id: column
             width: parent.width
-            spacing: Theme.paddingMedium
 
-            PageHeader {
-                title: qsTr("Fogelit")
-                description: root.headerStatus()
-            }
+            PageHeader { title: qsTr("Fogelit") }
 
-            // Status: static dot (no infinite animation) + explicit pause/play.
-            Row {
+            NowHearingPanel {
+                id: panel
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * Theme.horizontalPageMargin
-                spacing: Theme.paddingMedium
-
-                Rectangle {
-                    id: dot
-                    width: Theme.iconSizeSmall; height: width; radius: width / 2
-                    anchors.verticalCenter: parent.verticalCenter
-                    color: !BirdNet.modelReady ? Theme.secondaryColor
-                         : (AudioCapture.micInUse || BirdNet.captureError !== "")
-                           ? "#FF5722"
-                           : BirdNet.listening ? "#4CAF50" : Theme.secondaryHighlightColor
+                height: root.isPortrait
+                        ? Math.round(width * 0.78)
+                        : Math.max(Theme.itemSizeHuge * 2,
+                                   root.height - Theme.itemSizeLarge - statusRow.height - 2 * Theme.paddingLarge)
+                menuActive: root.menuActive
+                showDetection: root.showCurrent
+                fadeFactor: BirdNet.currentElapsedMs < root.holdMs
+                            ? 1.0 : Math.max(0, 1.0 - (BirdNet.currentElapsedMs - root.holdMs) / root.fadeMs)
+                sciName: BirdNet.currentSciName
+                commonLocal: BirdNet.currentCommonName
+                commonEn: BirdNet.currentCommonEn
+                confidence: BirdNet.currentConfidence
+                imagePath: {
+                    root.imageEpoch
+                    return Wiki.showImages ? Wiki.cachedImage(BirdNet.currentSciName) : ""
                 }
-                Label {
-                    width: parent.width - dot.width - playButton.width - 2 * Theme.paddingMedium
-                    anchors.verticalCenter: parent.verticalCenter
-                    wrapMode: Text.Wrap
-                    font.pixelSize: Theme.fontSizeSmall
-                    color: Theme.secondaryColor
-                    text: root.statusText()
-                }
-                IconButton {
-                    id: playButton
-                    anchors.verticalCenter: parent.verticalCenter
-                    icon.source: BirdNet.listening ? "image://theme/icon-m-pause"
-                                                   : "image://theme/icon-m-play"
-                    onClicked: root.toggleListening()
-                }
+                live: BirdNet.listening || BirdNet.fileAnalysis
+                hint: root.panelHint()
+                onOpenDetails: root.openDetails(sciName, commonLocal, commonEn, confidence)
             }
 
-            Label {
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                visible: root.fileStatus !== ""
-                wrapMode: Text.Wrap
-                font.pixelSize: Theme.fontSizeExtraSmall
-                color: Theme.secondaryColor
-                text: root.fileStatus
-            }
+            Item {
+                id: statusRow
+                width: parent.width
+                height: Math.max(playBox.height, statusCol.height) + 2 * Theme.paddingLarge
 
-            // Mic controls are separate full-width rows. Putting a TextSwitch
-            // in a Row with a ProgressBar made Silica size the switch to the
-            // whole row, so the two toggles rendered on top of each other.
-            Column {
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                spacing: Theme.paddingSmall
+                Item {
+                    id: playBox
+                    x: Theme.horizontalPageMargin
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: Theme.itemSizeMedium
+                    height: width
+                    opacity: playButton.enabled ? 1.0 : Theme.opacityLow
 
-                Row {
-                    width: parent.width
-                    spacing: Theme.paddingMedium
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: width / 2
+                        color: Theme.rgba(Theme.highlightColor, playButton.down ? 0.6 : 0.32)
+                        border.width: Math.max(1, Math.round(Theme.paddingSmall / 3))
+                        border.color: Theme.rgba(Theme.highlightColor, 0.6)
+                    }
+                    IconButton {
+                        id: playButton
+                        anchors.fill: parent
+                        enabled: BirdNet.modelReady
+                        icon.source: (BirdNet.listening || BirdNet.fileAnalysis)
+                                     ? "image://theme/icon-m-pause" : "image://theme/icon-m-play"
+                        onClicked: root.toggleListening()
+                    }
+                }
+
+                Column {
+                    id: statusCol
+                    anchors {
+                        left: playBox.right; leftMargin: Theme.paddingLarge
+                        right: parent.right; rightMargin: Theme.horizontalPageMargin
+                        verticalCenter: parent.verticalCenter
+                    }
                     Label {
-                        id: micLabel
-                        width: 90
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: qsTr("Mic level")
-                        color: Theme.secondaryColor
-                        font.pixelSize: Theme.fontSizeSmall
-                    }
-                    ProgressBar {
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: parent.width - micLabel.width - parent.spacing
-                        minimumValue: 0; maximumValue: 1
-                        value: AudioCapture.level
-                    }
-                }
-                TextSwitch {
-                    width: parent.width
-                    text: qsTr("Mic on")
-                    description: BirdNet.listening ? qsTr("Listening — tap to pause")
-                                                   : (BirdNet.fileAnalysis ? qsTr("WAV analysis in progress")
-                                                                           : qsTr("Paused — tap to start"))
-                    checked: BirdNet.listening
-                    onClicked: root.toggleListening()
-                }
-                TextSwitch {
-                    id: hpfSwitch
-                    width: parent.width
-                    checked: AudioCapture.hpfEnabled
-                    text: qsTr("High-pass filter")
-                    description: qsTr("%1 Hz — reduces wind and handling noise").arg(AudioCapture.hpfCutoffHz)
-                    onClicked: AudioCapture.hpfEnabled = checked
-                }
-            }
-
-            // Live level history: ~6 s of mic peaks at 5 Hz. Repainting is
-            // suspended while the pulley menu is open or the app is inactive.
-            Canvas {
-                id: waveCanvas
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                height: 72
-                visible: BirdNet.listening
-                property var hist: []
-                property int buckets: 32
-                Timer {
-                    interval: 200
-                    running: waveCanvas.visible && Qt.application.active && !root.menuActive
-                    repeat: true
-                    onTriggered: {
-                        var h = waveCanvas.hist
-                        h.push(AudioCapture.level)
-                        while (h.length > waveCanvas.buckets) h.shift()
-                        waveCanvas.requestPaint()
-                    }
-                }
-                onPaint: {
-                    var ctx = getContext("2d")
-                    ctx.clearRect(0, 0, width, height)
-                    var n = hist.length
-                    if (n === 0) return
-                    var bw = width / buckets
-                    for (var i = 0; i < n; i++) {
-                        var v = Math.min(1, hist[i] * 4)
-                        var bh = Math.max(4, v * (height - 8))
-                        var bx = width - (n - i) * bw
-                        ctx.fillStyle = v > 0.66 ? "#4CAF50" : (v > 0.33 ? "#FFC107" : "#FF5722")
-                        ctx.fillRect(bx + 1, (height - bh) / 2, bw - 2, bh)
-                    }
-                }
-            }
-
-            SectionHeader { text: qsTr("Currently hearing…") }
-
-            Loader {
-                id: currentCardLoader
-                width: parent.width
-                active: BirdNet.hasCurrentDetection && !root.menuActive
-                sourceComponent: Component {
-                    DetectionCard {
-                        // The delegate's parent is null until the Loader creates
-                        // it, so bind to the Loader id instead of parent.width.
-                        width: currentCardLoader.width
-                        pinned: true
-                        cardSci: BirdNet.currentSciName
-                        cardLocal: BirdNet.currentCommonName
-                        cardEn: BirdNet.currentCommonEn
-                        cardConf: BirdNet.currentConfidence
-                        cardTime: BirdNet.currentTimestamp
-                        cardImage: Wiki.cachedImage(BirdNet.currentSciName)
-                        ageMs: BirdNet.currentElapsedMs
-                        holdMs: 8000
-                        fadeMs: 2000
-                        onClicked: pageStack.push(Qt.resolvedUrl("DetailPage.qml"), {
-                            sciName: cardSci, commonLocal: cardLocal,
-                            commonEn: cardEn, confidence: cardConf
-                        })
-                    }
-                }
-            }
-
-            Label {
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                visible: previousModel.count === 0 && !BirdNet.hasCurrentDetection && BirdNet.listening
-                wrapMode: Text.Wrap
-                color: Theme.secondaryColor
-                font.pixelSize: Theme.fontSizeMedium
-                text: qsTr("Point your phone at the song… detections appear here instantly.")
-            }
-            Label {
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                visible: previousModel.count === 0 && !BirdNet.hasCurrentDetection && !BirdNet.listening
-                wrapMode: Text.Wrap
-                color: Theme.secondaryColor
-                text: BirdNet.fileAnalysis ? qsTr("Analysing a recording — results appear below.")
-                                           : qsTr("Listening paused.")
-            }
-
-            SectionHeader { text: qsTr("Previously heard") }
-
-            // Gapped list: each card is a separate row with breathing room,
-            // not a single flat reordering stack.
-            Column {
-                width: parent.width
-                spacing: Theme.paddingMedium
-                Repeater {
-                    id: previousList
-                    model: previousModel
-                    delegate: DetectionCard {
                         width: parent.width
-                        cardSci: model.sciName
-                        cardLocal: model.commonLocal
-                        cardEn: model.commonEn
-                        cardConf: model.confidence
-                        cardTime: model.timestamp
-                        cardImage: model.imagePath
-                        lastSeenMs: model.lastSeenMs
-                        ageMs: Date.now() - model.lastSeenMs
-                        holdMs: root.holdMs
-                        fadeMs: root.fadeMs
-                        menuActive: root.menuActive
-                        onClicked: pageStack.push(Qt.resolvedUrl("DetailPage.qml"), {
-                            sciName: cardSci, commonLocal: cardLocal,
-                            commonEn: cardEn, confidence: cardConf
-                        })
+                        truncationMode: TruncationMode.Fade
+                        color: Theme.highlightColor
+                        text: root.stateText()
                     }
+                    Label {
+                        width: parent.width
+                        wrapMode: Text.Wrap
+                        font.pixelSize: Theme.fontSizeExtraSmall
+                        color: Theme.secondaryHighlightColor
+                        text: root.contextText()
+                    }
+                }
+
+                // Without the library the panel offers the way forward.
+                Button {
+                    id: setupButton
+                    visible: !BirdNet.modelReady
+                    anchors {
+                        right: parent.right; rightMargin: Theme.horizontalPageMargin
+                        verticalCenter: parent.verticalCenter
+                    }
+                    preferredWidth: Theme.buttonWidthExtraSmall
+                    text: qsTr("Set up")
+                    onClicked: pageStack.push(Qt.resolvedUrl("FirstRunPage.qml"))
+                }
+            }
+
+            SectionHeader {
+                text: qsTr("Also heard")
+                visible: previousModel.count > 0
+            }
+
+            Repeater {
+                id: previousList
+                model: previousModel
+                delegate: DetectionRow {
+                    width: column.width
+                    sciName: model.sciName
+                    commonLocal: model.commonLocal
+                    commonEn: model.commonEn
+                    confidence: model.confidence
+                    imagePath: Wiki.showImages ? model.imagePath : ""
+                    lastSeenMs: model.lastSeenMs
+                    ageMs: Date.now() - model.lastSeenMs
+                    holdMs: root.holdMs
+                    fadeMs: root.fadeMs
+                    menuActive: root.menuActive
+                    onClicked: root.openDetails(sciName, commonLocal, commonEn, confidence)
                 }
             }
         }

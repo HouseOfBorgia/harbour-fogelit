@@ -1,13 +1,34 @@
 <svg width="86" height="86" viewBox="0 0 86 86" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g clip-path="url(#clip0_34_30)">
-<path d="M1.72305 0.400024H43C66.583 0.400024 85.7 19.466 85.7 42.995V84.18C85.7 84.964 85.063 85.6 84.277 85.6H43C19.417 85.6 0.300049 66.524 0.300049 42.994V1.82002C0.300049 1.03502 0.937049 0.400024 1.72305 0.400024Z" fill="url(#paint0_linear_34_30)"/>
-<rect width="120" height="120" transform="matrix(-1 0 0 1 133 0)" fill="url(#pattern0_34_30)"/>
+<path d="M1.72305 0.400024H43C66.5831 0.400024 85.7 19.466 85.7 42.995V84.18C85.7 84.964 85.063 85.6 84.277 85.6H43C19.417 85.6 0.300049 66.524 0.300049 42.994V1.82002C0.300049 1.03502 0.937049 0.400024 1.72305 0.400024Z" fill="url(#paint0_linear_34_30)"/>
+<g filter="url(#filter0_d_34_30)">
+<mask id="mask0_34_30" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="14" y="15" width="72" height="71">
+<path d="M16.1135 15H50.3172C69.859 15 85.7001 30.7988 85.7001 50.2959V84.4234C85.7001 85.073 85.1722 85.6 84.5209 85.6H50.3172C30.7754 85.6 14.9343 69.7929 14.9343 50.295V16.1767C14.9343 15.5262 15.4622 15 16.1135 15Z" fill="url(#paint1_linear_34_30)"/>
+</mask>
+<g mask="url(#mask0_34_30)">
+<rect width="99.4367" height="99.4367" transform="matrix(-1 0 0 1 116.608 5.52533)" fill="url(#pattern0_34_30)"/>
+</g>
+</g>
 </g>
 <defs>
+<filter id="filter0_d_34_30" x="13.1714" y="15" width="76.5288" height="78.6" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="4"/>
+<feGaussianBlur stdDeviation="2"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_34_30"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_34_30" result="shape"/>
+</filter>
 <pattern id="pattern0_34_30" patternContentUnits="objectBoundingBox" width="1" height="1">
-<use xlink:href="#image0_34_30" transform="scale(0.000797448)"/>
+<use xlink:href="#image0_34_30" transform="translate(0.0114583 0.0110983) scale(0.000797448)"/>
 </pattern>
 <linearGradient id="paint0_linear_34_30" x1="85.2351" y1="85.2325" x2="0.767542" y2="0.764921" gradientUnits="userSpaceOnUse">
+<stop stop-color="#008C7E"/>
+<stop offset="1" stop-color="#47B531"/>
+</linearGradient>
+<linearGradient id="paint1_linear_34_30" x1="85.3148" y1="85.2955" x2="15.3217" y2="15.3024" gradientUnits="userSpaceOnUse">
 <stop stop-color="#008C7E"/>
 <stop offset="1" stop-color="#47B531"/>
 </linearGradient>
